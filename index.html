@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DICE BATTLE</title>
+  <style>
+    :root {
+      --blue: #007aff;
+      --red: #ff3b30;
+      --green: #34c759;
+      --orange: #ff9500;
+      --purple: #af52de;
+      --bg: #f2f2f7;
+      --card: rgba(255, 255, 255, 0.82);
+      --text: #1c1c1e;
+      --secondary: #6e6e73;
+      --border: rgba(0, 0, 0, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #000000;
+        --card: rgba(28, 28, 30, 0.85);
+        --text: #ffffff;
+        --secondary: #98989f;
+        --border: rgba(255, 255, 255, 0.12);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #000000;
+      --card: rgba(28, 28, 30, 0.85);
+      --text: #ffffff;
+      --secondary: #98989f;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f2f2f7;
+      --card: rgba(255, 255, 255, 0.82);
+      --text: #1c1c1e;
+      --secondary: #6e6e73;
+      --border: rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(0, 122, 255, 0.14), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(175, 82, 222, 0.12), transparent 55%),
+        var(--bg);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* MAIN MENU */
+    .menu-top-controls {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pill-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .menu-view {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 8px;
+      gap: 24px;
+    }
+
+    .logo-circle {
+      width: 125px;
+      height: 125px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(0, 122, 255, 0.25);
+    }
+
+    .title-group {
+      text-align: center;
+    }
+
+    .title-group h1 {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    .title-group p {
+      color: var(--secondary);
+      margin-top: 4px;
+      font-size: 16px;
+    }
+
+    .menu-buttons {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      border: none;
+      border-radius: 22px;
+      padding: 18px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease;
+    }
+
+    .menu-btn:active {
+      transform: scale(0.98);
+    }
+
+    .menu-btn.multiplayer {
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+    }
+
+    .menu-btn.dice-only {
+      background: linear-gradient(90deg, var(--orange), var(--red));
+    }
+
+    .menu-icon-box {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .menu-btn-text {
+      flex: 1;
+    }
+
+    .menu-btn-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .menu-btn-sub {
+      font-size: 13px;
+      opacity: 0.88;
+      margin-top: 3px;
+    }
+
+    .about-link {
+      background: none;
+      border: none;
+      color: var(--blue);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 8px 14px;
+      margin-top: 4px;
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .icon-circle-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .top-bar-titles {
+      flex: 1;
+    }
+
+    .top-bar-titles h2 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .top-bar-titles p {
+      font-size: 13px;
+      color: var(--secondary);
+    }
+
+    /* GAME SECTIONS */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .current-player-card {
+      width: 100%;
+      padding: 20px;
+      border-radius: 22px;
+      text-align: center;
+      transition: background-color 0.25s ease;
+    }
+
+    .current-player-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--secondary);
+      letter-spacing: 0.5px;
+    }
+
+    .current-player-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 7px;
+    }
+
+    .player-dot {
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .current-player-name {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    /* DICE GRID */
+    .dice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .die-card {
+      height: 125px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .die-card.rolling {
+      transform: scale(0.96);
+    }
+
+    .last-roll-text {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      min-height: 26px;
+      transition: opacity 0.2s ease;
+    }
+
+    .roll-btn {
+      width: 100%;
+      padding: 18px;
+      border: none;
+      border-radius: 18px;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+
+    .roll-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .roll-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    /* SCOREBOARD */
+    .card-box {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .section-caption {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 8px;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      transition: background-color 0.2s ease;
+    }
+
+    .score-row-name {
+      flex: 1;
+      font-size: 16px;
+    }
+
+    .score-row-val {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    /* WINNER VIEW */
+    .winner-card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .winner-emoji {
+      font-size: 64px;
+      line-height: 1;
+    }
+
+    .winner-title {
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .winner-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .winner-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 16px;
+      border-radius: 15px;
+      font-size: 20px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .text-btn {
+      background: none;
+      border: none;
+      color: var(--blue);
+      font-size: 17px;
+      cursor: pointer;
+      padding: 6px 12px;
+    }
+
+    /* SEGMENTED PICKER */
+    .segmented {
+      display: flex;
+      background: rgba(118, 118, 128, 0.15);
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .segmented button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 7px 0;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--card);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .total-box {
+      text-align: center;
+      padding: 18px;
+      border-radius: 22px;
+    }
+
+    .total-value {
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    /* MODALS (SHEETS) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    @media (min-width: 520px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--secondary);
+      padding: 0 12px 6px;
+      text-transform: uppercase;
+    }
+
+    .form-group-footer {
+      font-size: 12px;
+      color: var(--secondary);
+      padding: 6px 12px 0;
+      line-height: 1.4;
+    }
+
+    .form-card {
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .form-row:last-child {
+      border-bottom: none;
+    }
+
+    .form-row select {
+      font-size: 16px;
+      color: var(--blue);
+      background: transparent;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .player-num {
+      font-weight: 700;
+      width: 24px;
+    }
+
+    .player-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+    }
+
+    .clear-input-btn {
+      background: none;
+      border: none;
+      color: var(--secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 2px;
+      font-size: 18px;
+    }
+
+    .about-content {
+      text-align: center;
+      padding: 24px 12px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .about-content h2 {
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .about-content p {
+      color: var(--secondary);
+      max-width: 280px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- MAIN MENU -->
+    <div id="menuView" class="menu-view">
+      <div class="menu-top-controls">
+        <button class="pill-btn" onclick="toggleLanguage()" id="menuLangBtn">🌐 SK</button>
+        <button class="pill-btn" onclick="cycleTheme()" id="menuThemeBtn">🌓 Auto</button>
+        <button class="pill-btn" onclick="openSettings()" title="Nastavenia">⚙️</button>
+      </div>
+
+      <div class="logo-circle">
+        <svg width="62" height="62" viewBox="0 0 64 64">
+          <rect x="6" y="6" width="52" height="52" rx="13" fill="white" />
+          <circle cx="21" cy="21" r="4.8" fill="#007aff" />
+          <circle cx="43" cy="21" r="4.8" fill="#007aff" />
+          <circle cx="32" cy="32" r="4.8" fill="#af52de" />
+          <circle cx="21" cy="43" r="4.8" fill="#af52de" />
+          <circle cx="43" cy="43" r="4.8" fill="#af52de" />
+        </svg>
+      </div>
+
+      <div class="title-group">
+        <h1>DICE BATTLE</h1>
+        <p>Roll. Score. Win.</p>
+      </div>
+
+      <div class="menu-buttons">
+        <button class="menu-btn multiplayer" onclick="startMultiplayer()">
+          <div class="menu-icon-box">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="white">
+              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+            </svg>
+          </div>
+          <div class="menu-btn-text">
+            <div class="menu-btn-title" id="tMenuMpTitle">Multiplayer</div>
+            <div class="menu-btn-sub" id="tMenuMpSub">2–5 hráčov • 1–5 kociek • 1–10 kôl</div>
+          </div>
+          <span>❯</span>
+        </button>
+
+        <button class="menu-btn dice-only" onclick="startDiceOnly()">
+          <div class="menu-icon-box">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="white">
+              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7.5 18c-.83 0-1.5-.67-1.5-1.5S6.67 15 7.5 15s1.5.67 1.5 1.5S8.33 18 7.5 18zm0-9C6.67 9 6 8.33 6 7.5S6.67 6 7.5 6 9 6.67 9 7.5 8.33 9 7.5 9zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-9c-.83 0-1.5-.67-1.5-1.5S15.67 6 16.5 6s1.5.67 1.5 1.5S17.33 9 16.5 9z"/>
+            </svg>
+          </div>
+          <div class="menu-btn-text">
+            <div class="menu-btn-title" id="tMenuDoTitle">Iba hodiť</div>
+            <div class="menu-btn-sub" id="tMenuDoSub">Samostatný hod 1–5 kociek</div>
+          </div>
+          <span>❯</span>
+        </button>
+      </div>
+
+      <button class="about-link" onclick="openAbout()">
+        <span>ⓘ</span>
+        <span id="tMenuAbout">O aplikácii</span>
+      </button>
+    </div>
+
+    <!-- MULTIPLAYER VIEW -->
+    <div id="multiplayerView" class="hidden">
+      <div class="top-bar">
+        <button class="icon-circle-btn" onclick="goToMenu()">❮</button>
+        <div class="top-bar-titles">
+          <h2 id="tMpTitle">Multiplayer</h2>
+          <p id="mpSubtitle">Kolo 1 z 5</p>
+        </div>
+        <button class="icon-circle-btn" onclick="openSettings()">⚙️</button>
+      </div>
+
+      <div class="stack">
+        <!-- Active Game Area -->
+        <div id="mpActiveArea" class="stack">
+          <div id="currentPlayerCard" class="current-player-card">
+            <div class="current-player-label" id="tCurrentTurn">NA RADE JE</div>
+            <div class="current-player-name-row">
+              <span id="currentPlayerDot" class="player-dot" style="width: 17px; height: 17px;"></span>
+              <span id="currentPlayerName" class="current-player-name">Hráč 1</span>
+            </div>
+          </div>
+
+          <div id="mpDiceGrid" class="dice-grid"></div>
+
+          <div id="lastRollText" class="last-roll-text">Hod: 0</div>
+
+          <button id="mpRollBtn" class="roll-btn" onclick="rollMultiplayer()">
+            <span>🎲</span>
+            <span id="mpRollBtnText">Hoď kockami</span>
+          </button>
+        </div>
+
+        <!-- Winner Area -->
+        <div id="winnerArea" class="winner-card hidden">
+          <div id="winnerEmoji" class="winner-emoji">🏆</div>
+          <div id="winnerTitle" class="winner-title">Víťaz!</div>
+          <div id="winnerList" class="winner-list"></div>
+          <button class="primary-btn" id="tNewGame" onclick="startMultiplayer()">Nová hra</button>
+          <button class="text-btn" id="tMainMenu" onclick="goToMenu()">Hlavné menu</button>
+        </div>
+
+        <!-- Scoreboard -->
+        <div class="card-box">
+          <div class="section-caption" id="tScoreCaption">SKÓRE</div>
+          <div id="scoreboardList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DICE ONLY VIEW -->
+    <div id="diceOnlyView" class="hidden">
+      <div class="top-bar">
+        <button class="icon-circle-btn" onclick="goToMenu()">❮</button>
+        <div class="top-bar-titles">
+          <h2 id="tDoTitle">Iba hodiť</h2>
+          <p id="doSubtitle">2 kocky</p>
+        </div>
+        <button class="icon-circle-btn" onclick="openSettings()">⚙️</button>
+      </div>
+
+      <div class="stack">
+        <div id="doSegmented" class="segmented"></div>
+
+        <div id="doDiceGrid" class="dice-grid"></div>
+
+        <div class="card-box total-box">
+          <div class="section-caption" id="tTotalCaption">CELKOVÝ SÚČET</div>
+          <div id="doTotalValue" class="total-value">2</div>
+        </div>
+
+        <button id="doRollBtn" class="roll-btn" style="background-color: var(--orange);" onclick="rollDiceOnly()">
+          <span>🎲</span>
+          <span id="doRollBtnText">Hoď kockami</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-backdrop hidden" onclick="closeSettingsOnBackdrop(event)">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span style="width: 55px;"></span>
+        <h3 id="tSetTitle">Nastavenia</h3>
+        <button class="text-btn" style="font-weight: 700;" id="tSetDone" onclick="closeSettings()">Hotovo</button>
+      </div>
+
+      <!-- Appearance & Language -->
+      <div class="form-group">
+        <div class="form-group-title" id="tSetAppTitle">Vzhľad a jazyk</div>
+        <div class="form-card">
+          <div class="form-row">
+            <span id="tSetLangLabel">Jazyk</span>
+            <div class="segmented" style="width: 140px;">
+              <button id="langOptSk" onclick="setLanguage('sk')">SK</button>
+              <button id="langOptEn" onclick="setLanguage('en')">EN</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <span id="tSetThemeLabel">Režim</span>
+            <div class="segmented" style="width: 210px;">
+              <button id="themeOptAuto" onclick="setTheme('auto')">Auto</button>
+              <button id="themeOptLight" onclick="setTheme('light')">Svetlý</button>
+              <button id="themeOptDark" onclick="setTheme('dark')">Tmavý</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Settings -->
+      <div class="form-group">
+        <div class="form-group-title" id="tSetGameTitle">Hra</div>
+        <div class="form-card">
+          <div class="form-row">
+            <span id="tSetPlayersLabel">Počet hráčov</span>
+            <select id="setPlayers" onchange="onSettingsChanged()">
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <span id="tSetRoundsLabel">Počet kôl</span>
+            <select id="setRounds" onchange="onSettingsChanged()">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <span id="tSetMpDiceLabel">Kocky pre hráča</span>
+            <select id="setMpDice" onchange="onSettingsChanged()">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player Names -->
+      <div class="form-group">
+        <div class="form-group-title" id="tSetNamesTitle">Mená hráčov</div>
+        <div id="playerNamesCard" class="form-card"></div>
+        <div class="form-group-footer" id="tSetNamesFooter">
+          Ťukni do mena a začni písať. Text môžeš normálne mazať klávesnicou.
+        </div>
+      </div>
+
+      <!-- Dice Only Settings -->
+      <div class="form-group">
+        <div class="form-group-title" id="tSetDoTitle">Iba hodiť</div>
+        <div class="form-card">
+          <div class="form-row">
+            <span id="tSetDoDiceLabel">Počet kociek</span>
+            <select id="setDoDice" onchange="onSettingsChanged()">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT MODAL -->
+  <div id="aboutModal" class="modal-backdrop hidden" onclick="closeAboutOnBackdrop(event)">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span style="width: 55px;"></span>
+        <h3 id="tAboutTitle">O aplikácii</h3>
+        <button class="text-btn" style="font-weight: 700;" id="tAboutClose" onclick="closeAbout()">Zavrieť</button>
+      </div>
+      <div class="about-content">
+        <svg width="70" height="70" viewBox="0 0 64 64">
+          <rect x="6" y="6" width="52" height="52" rx="13" fill="#007aff" />
+          <circle cx="21" cy="21" r="4.8" fill="white" />
+          <circle cx="43" cy="21" r="4.8" fill="white" />
+          <circle cx="32" cy="32" r="4.8" fill="white" />
+          <circle cx="21" cy="43" r="4.8" fill="white" />
+          <circle cx="43" cy="43" r="4.8" fill="white" />
+        </svg>
+        <h2>DICE BATTLE</h2>
+        <p id="tAboutDesc">Hra s kockami pre jedného aj viacerých hráčov.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // TRANSLATIONS
+    const i18n = {
+      sk: {
+        menuMpTitle: "Multiplayer",
+        menuMpSub: "2–5 hráčov • 1–5 kociek • 1–10 kôl",
+        menuDoTitle: "Iba hodiť",
+        menuDoSub: "Samostatný hod 1–5 kociek",
+        menuAbout: "O aplikácii",
+        mpTitle: "Multiplayer",
+        doTitle: "Iba hodiť",
+        gameOver: "Hra skončila",
+        roundOf: (c, t) => `Kolo ${c} z ${t}`,
+        currentTurn: "NA RADE JE",
+        rollPrefix: "Hod",
+        rolling: "Hádže sa...",
+        rollBtn: "Hoď kockami",
+        tie: "Remíza!",
+        winner: "Víťaz!",
+        newGame: "Nová hra",
+        mainMenu: "Hlavné menu",
+        scoreCaption: "SKÓRE",
+        totalCaption: "CELKOVÝ SÚČET",
+        setTitle: "Nastavenia",
+        setDone: "Hotovo",
+        setAppTitle: "Vzhľad a jazyk",
+        setLangLabel: "Jazyk",
+        setThemeLabel: "Režim",
+        themeAuto: "Auto",
+        themeLight: "Svetlý",
+        themeDark: "Tmavý",
+        setGameTitle: "Hra",
+        setPlayersLabel: "Počet hráčov",
+        setRoundsLabel: "Počet kôl",
+        setMpDiceLabel: "Kocky pre hráča",
+        setNamesTitle: "Mená hráčov",
+        setNamesFooter: "Ťukni do mena a začni písať. Text môžeš normálne mazať klávesnicou.",
+        setDoTitle: "Iba hodiť",
+        setDoDiceLabel: "Počet kociek",
+        aboutTitle: "O aplikácii",
+        aboutClose: "Zavrieť",
+        aboutDesc: "Hra s kockami pre jedného aj viacerých hráčov.",
+        defaultPlayer: (n) => `Hráč ${n}`,
+        playerPlaceholder: (n) => `Meno hráča ${n}`,
+        diceWord: (n) => {
+          if (n === 1) return "kocka";
+          if (n >= 2 && n <= 4) return "kocky";
+          return "kociek";
+        }
+      },
+      en: {
+        menuMpTitle: "Multiplayer",
+        menuMpSub: "2–5 players • 1–5 dice • 1–10 rounds",
+        menuDoTitle: "Roll Only",
+        menuDoSub: "Quick roll with 1–5 dice",
+        menuAbout: "About",
+        mpTitle: "Multiplayer",
+        doTitle: "Roll Only",
+        gameOver: "Game Over",
+        roundOf: (c, t) => `Round ${c} of ${t}`,
+        currentTurn: "CURRENT TURN",
+        rollPrefix: "Roll",
+        rolling: "Rolling...",
+        rollBtn: "Roll Dice",
+        tie: "It's a Tie!",
+        winner: "Winner!",
+        newGame: "New Game",
+        mainMenu: "Main Menu",
+        scoreCaption: "SCOREBOARD",
+        totalCaption: "TOTAL SUM",
+        setTitle: "Settings",
+        setDone: "Done",
+        setAppTitle: "Appearance & Language",
+        setLangLabel: "Language",
+        setThemeLabel: "Theme",
+        themeAuto: "Auto",
+        themeLight: "Light",
+        themeDark: "Dark",
+        setGameTitle: "Game",
+        setPlayersLabel: "Players",
+        setRoundsLabel: "Rounds",
+        setMpDiceLabel: "Dice per player",
+        setNamesTitle: "Player Names",
+        setNamesFooter: "Tap a name to edit. You can clear or type normally using your keyboard.",
+        setDoTitle: "Roll Only",
+        setDoDiceLabel: "Number of dice",
+        aboutTitle: "About",
+        aboutClose: "Close",
+        aboutDesc: "A dice game for single and multiple players.",
+        defaultPlayer: (n) => `Player ${n}`,
+        playerPlaceholder: (n) => `Player ${n} name`,
+        diceWord: (n) => (n === 1 ? "die" : "dice")
+      }
+    };
+
+    const defaultSkNames = ["Hráč 1", "Hráč 2", "Hráč 3", "Hráč 4", "Hráč 5"];
+    const defaultEnNames = ["Player 1", "Player 2", "Player 3", "Player 4", "Player 5"];
+
+    // STATE
+    const state = {
+      lang: "sk",
+      theme: "auto", // 'auto' | 'light' | 'dark'
+      gameMode: "menu",
+      numberOfPlayers: 2,
+      numberOfRounds: 5,
+      multiplayerDiceCount: 2,
+      diceOnlyCount: 2,
+      playerNames: ["Hráč 1", "Hráč 2", "Hráč 3", "Hráč 4", "Hráč 5"],
+      scores: [0, 0, 0, 0, 0],
+      currentPlayer: 0,
+      currentRound: 1,
+      gameFinished: false,
+      multiplayerDice: [1, 1, 1, 1, 1],
+      diceOnlyValues: [1, 1, 1, 1, 1],
+      lastRoll: 0,
+      diceOnlyTotal: 2,
+      isRolling: false
+    };
+
+    const playerColors = [
+      { hex: "#007aff", soft: "rgba(0, 122, 255, 0.12)", dieBg: "rgba(0, 122, 255, 0.09)" },
+      { hex: "#ff3b30", soft: "rgba(255, 59, 48, 0.12)", dieBg: "rgba(255, 59, 48, 0.09)" },
+      { hex: "#34c759", soft: "rgba(52, 199, 89, 0.12)", dieBg: "rgba(52, 199, 89, 0.09)" },
+      { hex: "#ff9500", soft: "rgba(255, 149, 0, 0.12)", dieBg: "rgba(255, 149, 0, 0.09)" },
+      { hex: "#af52de", soft: "rgba(175, 82, 222, 0.12)", dieBg: "rgba(175, 82, 222, 0.09)" }
+    ];
+
+    const orangeColor = { hex: "#ff9500", dieBg: "rgba(255, 149, 0, 0.09)" };
+
+    function t() {
+      return i18n[state.lang];
+    }
+
+    // THEME & LANGUAGE
+    function setTheme(theme) {
+      state.theme = theme;
+      if (theme === "auto") {
+        document.documentElement.removeAttribute("data-theme");
+      } else {
+        document.documentElement.setAttribute("data-theme", theme);
+      }
+      updateThemeUI();
+    }
+
+    function cycleTheme() {
+      const order = ["auto", "light", "dark"];
+      const next = order[(order.indexOf(state.theme) + 1) % order.length];
+      setTheme(next);
+    }
+
+    function updateThemeUI() {
+      const dict = t();
+      const icons = { auto: "🌓", light: "☀️", dark: "🌙" };
+      const labels = { auto: dict.themeAuto, light: dict.themeLight, dark: dict.themeDark };
+      document.getElementById("menuThemeBtn").textContent = `${icons[state.theme]} ${labels[state.theme]}`;
+
+      document.getElementById("themeOptAuto").textContent = dict.themeAuto;
+      document.getElementById("themeOptLight").textContent = dict.themeLight;
+      document.getElementById("themeOptDark").textContent = dict.themeDark;
+
+      document.getElementById("themeOptAuto").classList.toggle("active", state.theme === "auto");
+      document.getElementById("themeOptLight").classList.toggle("active", state.theme === "light");
+      document.getElementById("themeOptDark").classList.toggle("active", state.theme === "dark");
+    }
+
+    function setLanguage(lang) {
+      const prevDefaults = state.lang === "sk" ? defaultSkNames : defaultEnNames;
+      const nextDefaults = lang === "sk" ? defaultSkNames : defaultEnNames;
+
+      for (let i = 0; i < 5; i++) {
+        if (state.playerNames[i] === prevDefaults[i]) {
+          state.playerNames[i] = nextDefaults[i];
+        }
+      }
+
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      applyTranslations();
+    }
+
+    function toggleLanguage() {
+      setLanguage(state.lang === "sk" ? "en" : "sk");
+    }
+
+    function applyTranslations() {
+      const dict = t();
+      document.getElementById("menuLangBtn").textContent = `🌐 ${state.lang.toUpperCase()}`;
+      document.getElementById("langOptSk").classList.toggle("active", state.lang === "sk");
+      document.getElementById("langOptEn").classList.toggle("active", state.lang === "en");
+
+      document.getElementById("tMenuMpTitle").textContent = dict.menuMpTitle;
+      document.getElementById("tMenuMpSub").textContent = dict.menuMpSub;
+      document.getElementById("tMenuDoTitle").textContent = dict.menuDoTitle;
+      document.getElementById("tMenuDoSub").textContent = dict.menuDoSub;
+      document.getElementById("tMenuAbout").textContent = dict.menuAbout;
+
+      document.getElementById("tMpTitle").textContent = dict.mpTitle;
+      document.getElementById("tDoTitle").textContent = dict.doTitle;
+      document.getElementById("tCurrentTurn").textContent = dict.currentTurn;
+      document.getElementById("tNewGame").textContent = dict.newGame;
+      document.getElementById("tMainMenu").textContent = dict.mainMenu;
+      document.getElementById("tScoreCaption").textContent = dict.scoreCaption;
+      document.getElementById("tTotalCaption").textContent = dict.totalCaption;
+
+      document.getElementById("tSetTitle").textContent = dict.setTitle;
+      document.getElementById("tSetDone").textContent = dict.setDone;
+      document.getElementById("tSetAppTitle").textContent = dict.setAppTitle;
+      document.getElementById("tSetLangLabel").textContent = dict.setLangLabel;
+      document.getElementById("tSetThemeLabel").textContent = dict.setThemeLabel;
+      document.getElementById("tSetGameTitle").textContent = dict.setGameTitle;
+      document.getElementById("tSetPlayersLabel").textContent = dict.setPlayersLabel;
+      document.getElementById("tSetRoundsLabel").textContent = dict.setRoundsLabel;
+      document.getElementById("tSetMpDiceLabel").textContent = dict.setMpDiceLabel;
+      document.getElementById("tSetNamesTitle").textContent = dict.setNamesTitle;
+      document.getElementById("tSetNamesFooter").textContent = dict.setNamesFooter;
+      document.getElementById("tSetDoTitle").textContent = dict.setDoTitle;
+      document.getElementById("tSetDoDiceLabel").textContent = dict.setDoDiceLabel;
+
+      document.getElementById("tAboutTitle").textContent = dict.aboutTitle;
+      document.getElementById("tAboutClose").textContent = dict.aboutClose;
+      document.getElementById("tAboutDesc").textContent = dict.aboutDesc;
+
+      updateThemeUI();
+
+      if (!document.getElementById("settingsModal").classList.contains("hidden")) {
+        renderPlayerInputs();
+      }
+      if (state.gameMode === "multiplayer") {
+        renderMultiplayer();
+      } else if (state.gameMode === "diceOnly") {
+        renderDiceOnly();
+      }
+    }
+
+    // SVG DIE FACE GENERATOR
+    function createDieSVG(value, colorHex) {
+      const pips = {
+        1: [[32, 32]],
+        2: [[21, 21], [43, 43]],
+        3: [[21, 21], [32, 32], [43, 43]],
+        4: [[21, 21], [43, 21], [21, 43], [43, 43]],
+        5: [[21, 21], [43, 21], [32, 32], [21, 43], [43, 43]],
+        6: [[21, 19], [43, 19], [21, 32], [43, 32], [21, 45], [43, 45]]
+      };
+
+      const circles = (pips[value] || pips[1])
+        .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="4.8" fill="white" />`)
+        .join("");
+
+      return `
+        <svg width="66" height="66" viewBox="0 0 64 64">
+          <rect x="6" y="6" width="52" height="52" rx="13" fill="${colorHex}" />
+          ${circles}
+        </svg>
+      `;
+    }
+
+    function getPlayerName(index) {
+      const name = state.playerNames[index];
+      return name && name.trim() !== "" ? name : t().defaultPlayer(index + 1);
+    }
+
+    // NAVIGATION
+    function switchView(mode) {
+      state.gameMode = mode;
+      document.getElementById("menuView").classList.toggle("hidden", mode !== "menu");
+      document.getElementById("multiplayerView").classList.toggle("hidden", mode !== "multiplayer");
+      document.getElementById("diceOnlyView").classList.toggle("hidden", mode !== "diceOnly");
+    }
+
+    function goToMenu() {
+      if (state.isRolling) return;
+      switchView("menu");
+    }
+
+    // START MODES
+    function startMultiplayer() {
+      state.scores = [0, 0, 0, 0, 0];
+      state.currentPlayer = 0;
+      state.currentRound = 1;
+      state.lastRoll = 0;
+      state.gameFinished = false;
+      state.multiplayerDice = [1, 1, 1, 1, 1];
+      switchView("multiplayer");
+      renderMultiplayer();
+    }
+
+    function startDiceOnly() {
+      state.diceOnlyValues = [1, 1, 1, 1, 1];
+      state.diceOnlyTotal = state.diceOnlyCount;
+      switchView("diceOnly");
+      renderDiceOnly();
+    }
+
+    // RENDER MULTIPLAYER
+    function renderMultiplayer() {
+      const dict = t();
+      const pColor = playerColors[state.currentPlayer];
+
+      document.getElementById("mpSubtitle").textContent = state.gameFinished
+        ? dict.gameOver
+        : dict.roundOf(state.currentRound, state.numberOfRounds);
+
+      document.getElementById("mpActiveArea").classList.toggle("hidden", state.gameFinished);
+      document.getElementById("winnerArea").classList.toggle("hidden", !state.gameFinished);
+
+      if (!state.gameFinished) {
+        const card = document.getElementById("currentPlayerCard");
+        card.style.backgroundColor = pColor.soft;
+        document.getElementById("currentPlayerDot").style.backgroundColor = pColor.hex;
+        document.getElementById("currentPlayerName").textContent = getPlayerName(state.currentPlayer);
+
+        const grid = document.getElementById("mpDiceGrid");
+        grid.innerHTML = "";
+        for (let i = 0; i < state.multiplayerDiceCount; i++) {
+          const die = document.createElement("div");
+          die.className = "die-card" + (state.isRolling ? " rolling" : "");
+          die.style.backgroundColor = pColor.dieBg;
+          die.innerHTML = createDieSVG(state.multiplayerDice[i], pColor.hex);
+          grid.appendChild(die);
+        }
+
+        const lastRollEl = document.getElementById("lastRollText");
+        lastRollEl.textContent = `${dict.rollPrefix}: ${state.lastRoll}`;
+        lastRollEl.style.opacity = state.lastRoll === 0 ? "0" : "1";
+
+        const rollBtn = document.getElementById("mpRollBtn");
+        rollBtn.style.backgroundColor = pColor.hex;
+        rollBtn.disabled = state.isRolling;
+        document.getElementById("mpRollBtnText").textContent = state.isRolling ? dict.rolling : dict.rollBtn;
+      } else {
+        renderWinner();
+      }
+
+      // Scoreboard
+      const sbList = document.getElementById("scoreboardList");
+      sbList.innerHTML = "";
+      for (let i = 0; i < state.numberOfPlayers; i++) {
+        const row = document.createElement("div");
+        row.className = "score-row";
+        if (i === state.currentPlayer && !state.gameFinished) {
+          row.style.backgroundColor = playerColors[i].soft;
+        }
+        row.innerHTML = `
+          <span class="player-dot" style="width:13px;height:13px;background:${playerColors[i].hex};"></span>
+          <span class="score-row-name">${escapeHtml(getPlayerName(i))}</span>
+          <span class="score-row-val">${state.scores[i]}</span>
+        `;
+        sbList.appendChild(row);
+      }
+    }
+
+    function renderWinner() {
+      const dict = t();
+      const activeScores = state.scores.slice(0, state.numberOfPlayers);
+      const highest = Math.max(...activeScores);
+      const winners = [];
+      for (let i = 0; i < state.numberOfPlayers; i++) {
+        if (state.scores[i] === highest) winners.push(i);
+      }
+
+      document.getElementById("winnerEmoji").textContent = winners.length > 1 ? "🤝" : "🏆";
+      document.getElementById("winnerTitle").textContent = winners.length > 1 ? dict.tie : dict.winner;
+
+      const list = document.getElementById("winnerList");
+      list.innerHTML = "";
+      winners.forEach((idx) => {
+        const row = document.createElement("div");
+        row.className = "winner-row";
+        row.style.backgroundColor = playerColors[idx].soft;
+        row.innerHTML = `
+          <span>${escapeHtml(getPlayerName(idx))}</span>
+          <strong>${state.scores[idx]}</strong>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function rollMultiplayer() {
+      if (state.isRolling) return;
+      state.isRolling = true;
+      renderMultiplayer();
+
+      for (let step = 0; step < 8; step++) {
+        setTimeout(() => {
+          for (let i = 0; i < state.multiplayerDiceCount; i++) {
+            state.multiplayerDice[i] = Math.floor(Math.random() * 6) + 1;
+          }
+          renderMultiplayer();
+        }, step * 80);
+      }
+
+      setTimeout(() => {
+        let total = 0;
+        for (let i = 0; i < state.multiplayerDiceCount; i++) {
+          const val = Math.floor(Math.random() * 6) + 1;
+          state.multiplayerDice[i] = val;
+          total += val;
+        }
+
+        state.lastRoll = total;
+        state.scores[state.currentPlayer] += total;
+        state.isRolling = false;
+
+        if (state.currentPlayer < state.numberOfPlayers - 1) {
+          state.currentPlayer += 1;
+        } else if (state.currentRound < state.numberOfRounds) {
+          state.currentRound += 1;
+          state.currentPlayer = 0;
+        } else {
+          state.gameFinished = true;
+        }
+
+        renderMultiplayer();
+      }, 700);
+    }
+
+    // RENDER DICE ONLY
+    function renderDiceOnly() {
+      const dict = t();
+      document.getElementById("doSubtitle").textContent =
+        `${state.diceOnlyCount} ${dict.diceWord(state.diceOnlyCount)}`;
+
+      const seg = document.getElementById("doSegmented");
+      seg.innerHTML = "";
+      for (let num = 1; num <= 5; num++) {
+        const btn = document.createElement("button");
+        btn.textContent = num;
+        if (num === state.diceOnlyCount) btn.classList.add("active");
+        btn.onclick = () => {
+          if (state.isRolling) return;
+          state.diceOnlyCount = num;
+          state.diceOnlyTotal = state.diceOnlyValues
+            .slice(0, num)
+            .reduce((a, b) => a + b, 0);
+          renderDiceOnly();
+        };
+        seg.appendChild(btn);
+      }
+
+      const grid = document.getElementById("doDiceGrid");
+      grid.innerHTML = "";
+      for (let i = 0; i < state.diceOnlyCount; i++) {
+        const die = document.createElement("div");
+        die.className = "die-card" + (state.isRolling ? " rolling" : "");
+        die.style.backgroundColor = orangeColor.dieBg;
+        die.innerHTML = createDieSVG(state.diceOnlyValues[i], orangeColor.hex);
+        grid.appendChild(die);
+      }
+
+      document.getElementById("doTotalValue").textContent = state.diceOnlyTotal;
+
+      const rollBtn = document.getElementById("doRollBtn");
+      rollBtn.disabled = state.isRolling;
+      document.getElementById("doRollBtnText").textContent = state.isRolling ? dict.rolling : dict.rollBtn;
+    }
+
+    function rollDiceOnly() {
+      if (state.isRolling) return;
+      state.isRolling = true;
+      renderDiceOnly();
+
+      for (let step = 0; step < 8; step++) {
+        setTimeout(() => {
+          for (let i = 0; i < state.diceOnlyCount; i++) {
+            state.diceOnlyValues[i] = Math.floor(Math.random() * 6) + 1;
+          }
+          renderDiceOnly();
+        }, step * 80);
+      }
+
+      setTimeout(() => {
+        let total = 0;
+        for (let i = 0; i < state.diceOnlyCount; i++) {
+          const val = Math.floor(Math.random() * 6) + 1;
+          state.diceOnlyValues[i] = val;
+          total += val;
+        }
+        state.diceOnlyTotal = total;
+        state.isRolling = false;
+        renderDiceOnly();
+      }, 700);
+    }
+
+    // SETTINGS & ABOUT MODALS
+    function openSettings() {
+      document.getElementById("setPlayers").value = state.numberOfPlayers;
+      document.getElementById("setRounds").value = state.numberOfRounds;
+      document.getElementById("setMpDice").value = state.multiplayerDiceCount;
+      document.getElementById("setDoDice").value = state.diceOnlyCount;
+      updateThemeUI();
+      renderPlayerInputs();
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    function closeSettings() {
+      document.getElementById("settingsModal").classList.add("hidden");
+      if (state.gameMode === "multiplayer") {
+        if (state.currentPlayer >= state.numberOfPlayers) {
+          state.currentPlayer = 0;
+        }
+        renderMultiplayer();
+      } else if (state.gameMode === "diceOnly") {
+        renderDiceOnly();
+      }
+    }
+
+    function closeSettingsOnBackdrop(e) {
+      if (e.target.id === "settingsModal") closeSettings();
+    }
+
+    function onSettingsChanged() {
+      state.numberOfPlayers = parseInt(document.getElementById("setPlayers").value, 10);
+      state.numberOfRounds = parseInt(document.getElementById("setRounds").value, 10);
+      state.multiplayerDiceCount = parseInt(document.getElementById("setMpDice").value, 10);
+      state.diceOnlyCount = parseInt(document.getElementById("setDoDice").value, 10);
+      renderPlayerInputs();
+    }
+
+    function renderPlayerInputs() {
+      const dict = t();
+      const container = document.getElementById("playerNamesCard");
+      container.innerHTML = "";
+
+      for (let i = 0; i < state.numberOfPlayers; i++) {
+        const row = document.createElement("div");
+        row.className = "form-row";
+
+        const num = document.createElement("span");
+        num.className = "player-num";
+        num.textContent = i + 1;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "player-input";
+        input.placeholder = dict.playerPlaceholder(i + 1);
+        input.value = state.playerNames[i];
+
+        const clearBtn = document.createElement("button");
+        clearBtn.className = "clear-input-btn";
+        clearBtn.innerHTML = "⊗";
+        clearBtn.style.visibility = state.playerNames[i].length > 0 ? "visible" : "hidden";
+
+        input.oninput = (e) => {
+          state.playerNames[i] = e.target.value;
+          clearBtn.style.visibility = e.target.value.length > 0 ? "visible" : "hidden";
+        };
+
+        clearBtn.onclick = () => {
+          state.playerNames[i] = "";
+          input.value = "";
+          clearBtn.style.visibility = "hidden";
+          input.focus();
+        };
+
+        row.appendChild(num);
+        row.appendChild(input);
+        row.appendChild(clearBtn);
+        container.appendChild(row);
+      }
+    }
+
+    function openAbout() {
+      document.getElementById("aboutModal").classList.remove("hidden");
+    }
+
+    function closeAbout() {
+      document.getElementById("aboutModal").classList.add("hidden");
+    }
+
+    function closeAboutOnBackdrop(e) {
+      if (e.target.id === "aboutModal") closeAbout();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // INIT
+    applyTranslations();
+  </script>
+</body>
+</html>
